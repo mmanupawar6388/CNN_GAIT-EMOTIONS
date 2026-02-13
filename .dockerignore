@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+*.egg-info/
+
+# Data (don't include raw data in Docker image)
+dataset/raw_videos/
+dataset/processed/
+dataset/processed_real/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Logs (will be created at runtime)
+logs/
+
+# Git
+.git/
+.gitignore
+
+# Reports
+reports/
+
+# Agent
+.agent/

@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  gait-api:
+    build: .
+    container_name: gait-emotion-api
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount saved models and logs for persistence
+      - ./saved_models:/app/saved_models
+      - ./logs:/app/logs
+      - ./dataset:/app/dataset
+    environment:
+      - PYTHONUNBUFFERED=1
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - gait-network
+
+  # Optional: TensorBoard for monitoring training
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: gait-tensorboard
+    command: tensorboard --logdir=/logs --host=0.0.0.0
+    ports:
+      - "6006:6006"
+    volumes:
+      - ./logs:/logs
+    networks:
+      - gait-network
+    profiles:
+      - monitoring
+
+networks:
+  gait-network:
+    driver: bridge

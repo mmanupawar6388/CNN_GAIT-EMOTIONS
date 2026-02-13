@@ -1,0 +1,72 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Specific
+# Exclude large model files (optional - you can track them with Git LFS if needed)
+saved_models/*.pth
+saved_models/*.pt
+
+# Exclude logs
+logs/
+*.log
+
+# Exclude dataset (too large for git)
+dataset/raw_videos/
+dataset/processed/
+
+# But keep the directory structure
+!dataset/.gitkeep
+!dataset/raw_videos/.gitkeep
+!dataset/processed/.gitkeep
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+.cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.local
+
+# TensorBoard
+events.out.tfevents.*

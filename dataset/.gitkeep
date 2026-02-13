@@ -1,0 +1,6 @@
+# This file ensures the dataset directory is tracked by git
+# Place your raw gait videos here organized by emotion:
+# - happy/
+# - sad/
+# - angry/
+# - neutral/

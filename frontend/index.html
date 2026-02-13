@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time emotional gait recognition using CNN-LSTM deep learning. Classify walking patterns into Happy, Sad, Angry, and Neutral emotions.">
+    <title>Gait Emotion AI — Real-Time Emotional Gait Recognition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-content">
+            <div class="logo-group">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="8" r="6" fill="url(#grad1)"/>
+                        <path d="M20 14 L20 28" stroke="url(#grad1)" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M12 20 L20 16 L28 20" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M14 36 L20 28 L26 36" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea"/>
+                                <stop offset="100%" style="stop-color:#f093fb"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Gait Emotion <span class="gradient-text">AI</span></h1>
+                    <p class="subtitle">CNN-LSTM Emotional Gait Recognition</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Connecting...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <!-- Hero Stats -->
+        <section class="stats-bar" id="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">🧠</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-params">—</span>
+                    <span class="stat-label">Parameters</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📐</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-arch">CNN-BiLSTM</span>
+                    <span class="stat-label">Architecture</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎭</div>
+                <div class="stat-info">
+                    <span class="stat-value">4 Classes</span>
+                    <span class="stat-label">Emotions</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-device">—</span>
+                    <span class="stat-label">Device</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Panel: Camera / Video -->
+            <section class="panel camera-panel" id="camera-panel">
+                <div class="panel-header">
+                    <h2>📹 Live Input</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-icon" id="btn-camera" title="Start Webcam">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 7l-7 5 7 5V7z"/>
+                                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon" id="btn-upload" title="Upload Video">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-icon btn-danger hidden" id="btn-stop" title="Stop">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="6" y="6" width="12" height="12" rx="1"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="video-container" id="video-container">
+                    <video id="webcam-video" autoplay muted playsinline></video>
+                    <canvas id="webcam-canvas" class="hidden"></canvas>
+                    <div class="video-overlay" id="video-overlay">
+                        <div class="overlay-content">
+                            <div class="pulse-ring">
+                                <svg viewBox="0 0 80 80" fill="none">
+                                    <circle cx="40" cy="12" r="8" fill="rgba(255,255,255,0.8)"/>
+                                    <line x1="40" y1="20" x2="40" y2="45" stroke="rgba(255,255,255,0.8)" stroke-width="3"/>
+                                    <line x1="28" y1="30" x2="40" y2="24" stroke="rgba(255,255,255,0.6)" stroke-width="2.5"/>
+                                    <line x1="52" y1="30" x2="40" y2="24" stroke="rgba(255,255,255,0.6)" stroke-width="2.5"/>
+                                    <line x1="32" y1="70" x2="40" y2="45" stroke="rgba(255,255,255,0.7)" stroke-width="2.5"/>
+                                    <line x1="48" y1="70" x2="40" y2="45" stroke="rgba(255,255,255,0.7)" stroke-width="2.5"/>
+                                </svg>
+                            </div>
+                            <p>Start webcam or upload a gait video</p>
+                            <span class="hint">Walk naturally for best results</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="progress-section hidden" id="progress-section">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <span class="progress-text" id="progress-text">Collecting frames...</span>
+                </div>
+                <!-- Hidden file input -->
+                <input type="file" id="file-input" accept="video/*" class="hidden">
+            </section>
+
+            <!-- Right Panel: Results -->
+            <section class="panel results-panel" id="results-panel">
+                <div class="panel-header">
+                    <h2>🎯 Prediction</h2>
+                    <button class="btn btn-sm btn-outline" id="btn-reset">Reset</button>
+                </div>
+
+                <!-- Emotion Display -->
+                <div class="emotion-display" id="emotion-display">
+                    <div class="emotion-icon" id="emotion-icon">🎭</div>
+                    <div class="emotion-label" id="emotion-label">Awaiting Input</div>
+                    <div class="confidence-badge" id="confidence-badge">
+                        <span>Confidence:</span>
+                        <span id="confidence-value">—</span>
+                    </div>
+                </div>
+
+                <!-- Probability Bars -->
+                <div class="probability-section">
+                    <h3>Emotion Probabilities</h3>
+                    <div class="prob-bars" id="prob-bars">
+                        <div class="prob-bar-item" data-emotion="happy">
+                            <div class="prob-label">
+                                <span>😊 Happy</span>
+                                <span class="prob-value" id="prob-happy">0%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill happy-fill" id="bar-happy"></div>
+                            </div>
+                        </div>
+                        <div class="prob-bar-item" data-emotion="sad">
+                            <div class="prob-label">
+                                <span>😢 Sad</span>
+                                <span class="prob-value" id="prob-sad">0%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill sad-fill" id="bar-sad"></div>
+                            </div>
+                        </div>
+                        <div class="prob-bar-item" data-emotion="angry">
+                            <div class="prob-label">
+                                <span>😠 Angry</span>
+                                <span class="prob-value" id="prob-angry">0%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill angry-fill" id="bar-angry"></div>
+                            </div>
+                        </div>
+                        <div class="prob-bar-item" data-emotion="neutral">
+                            <div class="prob-label">
+                                <span>😐 Neutral</span>
+                                <span class="prob-value" id="prob-neutral">0%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill neutral-fill" id="bar-neutral"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prediction History -->
+                <div class="history-section">
+                    <h3>Recent Predictions</h3>
+                    <div class="history-timeline" id="history-timeline">
+                        <div class="history-empty">No predictions yet</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- API Documentation Card -->
+        <section class="api-section" id="api-section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>🔌 REST API Endpoints</h2>
+                    <a href="/docs" target="_blank" class="btn btn-sm btn-gradient">Open Swagger Docs →</a>
+                </div>
+                <div class="api-grid">
+                    <div class="api-card">
+                        <span class="method post">POST</span>
+                        <code>/predict/video</code>
+                        <p>Upload a gait video for emotion classification</p>
+                    </div>
+                    <div class="api-card">
+                        <span class="method post">POST</span>
+                        <code>/predict/frame</code>
+                        <p>Stream base64 camera frames for real-time prediction</p>
+                    </div>
+                    <div class="api-card">
+                        <span class="method post">POST</span>
+                        <code>/predict/reset</code>
+                        <p>Reset the frame buffer for new session</p>
+                    </div>
+                    <div class="api-card">
+                        <span class="method get">GET</span>
+                        <code>/health</code>
+                        <p>Health check & model status</p>
+                    </div>
+                    <div class="api-card">
+                        <span class="method get">GET</span>
+                        <code>/model/info</code>
+                        <p>Model architecture & configuration details</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>Gait Emotion AI &mdash; CNN-LSTM Emotional Recognition System &copy; 2026</p>
+    </footer>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
